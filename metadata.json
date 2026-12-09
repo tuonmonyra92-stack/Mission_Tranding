@@ -1,0 +1,6 @@
+{
+  "name": "ទម្រង់ចុះបេសកកម្ម",
+  "description": "កម្មវិធីបង្កើត គ្រប់គ្រង និងបោះពុម្ពលិខិតបញ្ជាបេសកកម្មផ្លូវការ ជាមួយប្រព័ន្ធគណនាថវិកា និងជំនួយការ AI សរសេរកម្មវត្ថុផ្លូវការ។",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

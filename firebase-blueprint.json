@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences, default organization details, and saved signature/stamp assets for multi-device sync.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "defaultOrganization": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "defaultSubOrganization": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "defaultSignedPlace": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultSignatoryTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "defaultSignatoryName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "defaultExchangeRate": {
+          "type": "number"
+        },
+        "defaultCurrency": {
+          "type": "string",
+          "enum": ["រៀល", "ដុល្លារ"]
+        },
+        "languageMode": {
+          "type": "string",
+          "enum": ["bilingual", "km", "en"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "savedSignatureDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "savedStampDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "budgetWarningThresholdPercent": {
+          "type": "number"
+        },
+        "enableBudgetNotifications": {
+          "type": "boolean"
+        },
+        "paymentQrDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "paymentQrLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "paymentQrBankName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "paymentQrAccountName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "paymentQrAccountNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "firestoreCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "defaultOrganization",
+        "defaultSubOrganization",
+        "defaultSignedPlace",
+        "defaultSignatoryTitle",
+        "defaultSignatoryName",
+        "defaultExchangeRate",
+        "defaultCurrency",
+        "languageMode",
+        "theme",
+        "firestoreCreatedAt",
+        "updatedAt"
+      ]
+    },
+    "MissionOrder": {
+      "title": "MissionOrder",
+      "description": "Official Cambodian mission order with team, destinations, budget, approval status, and digital signature/stamp.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "subOrganization": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "destinations": {
+          "type": "array"
+        },
+        "destinationDistricts": {
+          "type": "object"
+        },
+        "branchCheckIns": {
+          "type": "array"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "durationDays": {
+          "type": "number"
+        },
+        "transportation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "objective": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "expectedOutcome": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "members": {
+          "type": "array"
+        },
+        "budgetItems": {
+          "type": "array"
+        },
+        "companyBudgetRiels": {
+          "type": "number"
+        },
+        "companyBudgetDollars": {
+          "type": "number"
+        },
+        "companyBudgetNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "totalBudgetRiels": {
+          "type": "number"
+        },
+        "totalBudgetDollars": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "pending", "approved", "ongoing", "completed"]
+        },
+        "approvalHistory": {
+          "type": "object"
+        },
+        "signedPlace": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "signedDate": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "signatoryTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "signatoryName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "digitalSignatureDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "officialStampDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "signedByName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "signedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "firestoreCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "code",
+        "title",
+        "organization",
+        "subOrganization",
+        "destinations",
+        "startDate",
+        "endDate",
+        "durationDays",
+        "transportation",
+        "objective",
+        "expectedOutcome",
+        "members",
+        "budgetItems",
+        "totalBudgetRiels",
+        "totalBudgetDollars",
+        "status",
+        "signedPlace",
+        "signedDate",
+        "signatoryTitle",
+        "signatoryName",
+        "createdAt",
+        "firestoreCreatedAt",
+        "updatedAt"
+      ]
+    },
+    "DailyExpense": {
+      "title": "DailyExpense",
+      "description": "Daily mission or operational expense entry with category, payment method, split details, and location.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["រៀល", "ដុល្លារ"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "province": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "missionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "receiptNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isSplit": {
+          "type": "boolean"
+        },
+        "splitCount": {
+          "type": "number"
+        },
+        "splitWith": {
+          "type": "array"
+        },
+        "splitAmounts": {
+          "type": "object"
+        },
+        "paidBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isSettled": {
+          "type": "boolean"
+        },
+        "settledAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "settledParticipants": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "firestoreCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "date",
+        "category",
+        "description",
+        "amount",
+        "currency",
+        "paymentMethod",
+        "createdAt",
+        "firestoreCreatedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "User settings and reusable signature/stamp preferences scoped to the authenticated owner."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": {
+        "$ref": "#/entities/MissionOrder"
+      },
+      "description": "Mission orders owned by the authenticated user for real-time multi-device sync."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": {
+        "$ref": "#/entities/DailyExpense"
+      },
+      "description": "Daily expense records owned by the authenticated user for real-time multi-device sync."
+    }
+  }
+}

@@ -1,0 +1,489 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is int || data[key] is float);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isOptionalMap(data, key) {
+      return !(key in data) || (data[key] is map);
+    }
+
+    function isBoundedList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen;
+    }
+
+    function isStringList(listVal, maxLen) {
+      return isBoundedList(listVal, maxLen) && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isMapList(listVal, maxLen) {
+      return isBoundedList(listVal, maxLen) && (listVal.size() == 0 || listVal[0] is map);
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'defaultOrganization',
+          'defaultSubOrganization',
+          'defaultSignedPlace',
+          'defaultSignatoryTitle',
+          'defaultSignatoryName',
+          'defaultExchangeRate',
+          'defaultCurrency',
+          'languageMode',
+          'theme',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'defaultOrganization',
+          'defaultSubOrganization',
+          'defaultSignedPlace',
+          'defaultSignatoryTitle',
+          'defaultSignatoryName',
+          'defaultExchangeRate',
+          'defaultCurrency',
+          'languageMode',
+          'theme',
+          'savedSignatureDataUrl',
+          'savedStampDataUrl',
+          'budgetWarningThresholdPercent',
+          'enableBudgetNotifications',
+          'paymentQrDataUrl',
+          'paymentQrLink',
+          'paymentQrBankName',
+          'paymentQrAccountName',
+          'paymentQrAccountNumber',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.defaultOrganization is string && data.defaultOrganization.size() <= 240
+        && data.defaultSubOrganization is string && data.defaultSubOrganization.size() <= 240
+        && data.defaultSignedPlace is string && data.defaultSignedPlace.size() <= 120
+        && data.defaultSignatoryTitle is string && data.defaultSignatoryTitle.size() <= 160
+        && data.defaultSignatoryName is string && data.defaultSignatoryName.size() <= 160
+        && (data.defaultExchangeRate is int || data.defaultExchangeRate is float)
+        && data.defaultExchangeRate > 0 && data.defaultExchangeRate <= 1000000
+        && data.defaultCurrency in ['រៀល', 'ដុល្លារ']
+        && data.languageMode in ['bilingual', 'km', 'en']
+        && data.theme in ['dark', 'light']
+        && isOptionalString(data, 'savedSignatureDataUrl', 180000)
+        && isOptionalString(data, 'savedStampDataUrl', 180000)
+        && (!('budgetWarningThresholdPercent' in data) || ((data.budgetWarningThresholdPercent is int || data.budgetWarningThresholdPercent is float) && data.budgetWarningThresholdPercent >= 50 && data.budgetWarningThresholdPercent <= 99))
+        && isOptionalBool(data, 'enableBudgetNotifications')
+        && isOptionalString(data, 'paymentQrDataUrl', 180000)
+        && isOptionalString(data, 'paymentQrLink', 500)
+        && isOptionalString(data, 'paymentQrBankName', 120)
+        && isOptionalString(data, 'paymentQrAccountName', 120)
+        && isOptionalString(data, 'paymentQrAccountNumber', 80)
+        && data.firestoreCreatedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMissionOrder(data, userId, missionId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'id',
+          'code',
+          'title',
+          'organization',
+          'subOrganization',
+          'destinations',
+          'startDate',
+          'endDate',
+          'durationDays',
+          'transportation',
+          'objective',
+          'expectedOutcome',
+          'members',
+          'budgetItems',
+          'totalBudgetRiels',
+          'totalBudgetDollars',
+          'status',
+          'signedPlace',
+          'signedDate',
+          'signatoryTitle',
+          'signatoryName',
+          'createdAt',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'id',
+          'code',
+          'title',
+          'organization',
+          'subOrganization',
+          'destinations',
+          'destinationDistricts',
+          'branchCheckIns',
+          'startDate',
+          'endDate',
+          'durationDays',
+          'transportation',
+          'objective',
+          'expectedOutcome',
+          'members',
+          'budgetItems',
+          'companyBudgetRiels',
+          'companyBudgetDollars',
+          'companyBudgetNote',
+          'totalBudgetRiels',
+          'totalBudgetDollars',
+          'status',
+          'approvalHistory',
+          'signedPlace',
+          'signedDate',
+          'signatoryTitle',
+          'signatoryName',
+          'digitalSignatureDataUrl',
+          'officialStampDataUrl',
+          'signedByName',
+          'signedAt',
+          'createdAt',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.id is string && data.id == missionId
+        && data.code is string && data.code.size() <= 120
+        && data.title is string && data.title.size() <= 300
+        && data.organization is string && data.organization.size() <= 240
+        && data.subOrganization is string && data.subOrganization.size() <= 240
+        && isStringList(data.destinations, 30)
+        && isOptionalMap(data, 'destinationDistricts')
+        && (!('branchCheckIns' in data) || isMapList(data.branchCheckIns, 50))
+        && data.startDate is string && data.startDate.size() <= 32
+        && data.endDate is string && data.endDate.size() <= 32
+        && (data.durationDays is int || data.durationDays is float)
+        && data.durationDays >= 0 && data.durationDays <= 3650
+        && data.transportation is string && data.transportation.size() <= 200
+        && data.objective is string && data.objective.size() <= 4000
+        && data.expectedOutcome is string && data.expectedOutcome.size() <= 4000
+        && isMapList(data.members, 50)
+        && isMapList(data.budgetItems, 100)
+        && isOptionalNumber(data, 'companyBudgetRiels')
+        && isOptionalNumber(data, 'companyBudgetDollars')
+        && isOptionalString(data, 'companyBudgetNote', 500)
+        && (data.totalBudgetRiels is int || data.totalBudgetRiels is float)
+        && (data.totalBudgetDollars is int || data.totalBudgetDollars is float)
+        && data.status in ['draft', 'pending', 'approved', 'ongoing', 'completed']
+        && isOptionalMap(data, 'approvalHistory')
+        && data.signedPlace is string && data.signedPlace.size() <= 120
+        && data.signedDate is string && data.signedDate.size() <= 64
+        && data.signatoryTitle is string && data.signatoryTitle.size() <= 160
+        && data.signatoryName is string && data.signatoryName.size() <= 160
+        && isOptionalString(data, 'digitalSignatureDataUrl', 180000)
+        && isOptionalString(data, 'officialStampDataUrl', 180000)
+        && isOptionalString(data, 'signedByName', 160)
+        && isOptionalString(data, 'signedAt', 64)
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.firestoreCreatedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyExpense(data, userId, expenseId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'id',
+          'date',
+          'category',
+          'description',
+          'amount',
+          'currency',
+          'paymentMethod',
+          'createdAt',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'id',
+          'date',
+          'time',
+          'category',
+          'description',
+          'amount',
+          'currency',
+          'paymentMethod',
+          'province',
+          'district',
+          'location',
+          'missionId',
+          'receiptNote',
+          'isSplit',
+          'splitCount',
+          'splitWith',
+          'splitAmounts',
+          'paidBy',
+          'isSettled',
+          'settledAt',
+          'settledParticipants',
+          'createdAt',
+          'firestoreCreatedAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.id is string && data.id == expenseId
+        && data.date is string && data.date.size() <= 32
+        && isOptionalString(data, 'time', 16)
+        && data.category is string && data.category.size() <= 80
+        && data.description is string && data.description.size() <= 500
+        && (data.amount is int || data.amount is float) && data.amount >= 0
+        && data.currency in ['រៀល', 'ដុល្លារ']
+        && data.paymentMethod is string && data.paymentMethod.size() <= 80
+        && isOptionalString(data, 'province', 120)
+        && isOptionalString(data, 'district', 120)
+        && isOptionalString(data, 'location', 240)
+        && isOptionalString(data, 'missionId', 128)
+        && isOptionalString(data, 'receiptNote', 300)
+        && isOptionalBool(data, 'isSplit')
+        && isOptionalNumber(data, 'splitCount')
+        && (!('splitWith' in data) || isStringList(data.splitWith, 50))
+        && isOptionalMap(data, 'splitAmounts')
+        && isOptionalString(data, 'paidBy', 120)
+        && isOptionalBool(data, 'isSettled')
+        && isOptionalString(data, 'settledAt', 64)
+        && (!('settledParticipants' in data) || isStringList(data.settledParticipants, 50))
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.firestoreCreatedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User Settings & Saved Signature/Stamp
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().firestoreCreatedAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().firestoreCreatedAt == existing().firestoreCreatedAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultOrganization',
+          'defaultSubOrganization',
+          'defaultSignedPlace',
+          'defaultSignatoryTitle',
+          'defaultSignatoryName',
+          'defaultExchangeRate',
+          'defaultCurrency',
+          'languageMode',
+          'theme',
+          'savedSignatureDataUrl',
+          'savedStampDataUrl',
+          'budgetWarningThresholdPercent',
+          'enableBudgetNotifications',
+          'paymentQrDataUrl',
+          'paymentQrLink',
+          'paymentQrBankName',
+          'paymentQrAccountName',
+          'paymentQrAccountNumber',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      // Mission Orders subcollection
+      match /missions/{missionId} {
+        allow get: if isValidId(userId)
+          && isValidId(missionId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(missionId)
+          && isVerifiedOwner(userId)
+          && isValidMissionOrder(incoming(), userId, missionId)
+          && incoming().firestoreCreatedAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(missionId)
+          && isVerifiedOwner(userId)
+          && isValidMissionOrder(incoming(), userId, missionId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().firestoreCreatedAt == existing().firestoreCreatedAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'approvalHistory',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'branchCheckIns',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'digitalSignatureDataUrl',
+              'officialStampDataUrl',
+              'signedByName',
+              'signedAt',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'code',
+              'title',
+              'organization',
+              'subOrganization',
+              'destinations',
+              'destinationDistricts',
+              'branchCheckIns',
+              'startDate',
+              'endDate',
+              'durationDays',
+              'transportation',
+              'objective',
+              'expectedOutcome',
+              'members',
+              'budgetItems',
+              'companyBudgetRiels',
+              'companyBudgetDollars',
+              'companyBudgetNote',
+              'totalBudgetRiels',
+              'totalBudgetDollars',
+              'status',
+              'approvalHistory',
+              'signedPlace',
+              'signedDate',
+              'signatoryTitle',
+              'signatoryName',
+              'digitalSignatureDataUrl',
+              'officialStampDataUrl',
+              'signedByName',
+              'signedAt',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(missionId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Daily Expenses subcollection
+      match /expenses/{expenseId} {
+        allow get: if isValidId(userId)
+          && isValidId(expenseId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(expenseId)
+          && isVerifiedOwner(userId)
+          && isValidDailyExpense(incoming(), userId, expenseId)
+          && incoming().firestoreCreatedAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(expenseId)
+          && isVerifiedOwner(userId)
+          && isValidDailyExpense(incoming(), userId, expenseId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().firestoreCreatedAt == existing().firestoreCreatedAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'isSettled',
+              'settledAt',
+              'settledParticipants',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'date',
+              'time',
+              'category',
+              'description',
+              'amount',
+              'currency',
+              'paymentMethod',
+              'province',
+              'district',
+              'location',
+              'missionId',
+              'receiptNote',
+              'isSplit',
+              'splitCount',
+              'splitWith',
+              'splitAmounts',
+              'paidBy',
+              'isSettled',
+              'settledAt',
+              'settledParticipants',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(expenseId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

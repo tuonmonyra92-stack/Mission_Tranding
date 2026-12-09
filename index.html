@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0D12" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('cambodia_app_settings');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.theme === 'light') {
+              document.documentElement.classList.remove('dark');
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (meta) meta.setAttribute('content', '#F8FAFC');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="បេសកកម្ម" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>ទម្រង់ចុះបេសកកម្ម | ប្រព័ន្ធបង្កើតលិខិតបញ្ជាបេសកកម្មផ្លូវការ</title>
+    <meta
+      name="description"
+      content="កម្មវិធីបង្កើត គ្រប់គ្រង និងបោះពុម្ពលិខិតបញ្ជាបេសកកម្មផ្លូវការ ជាមួយប្រព័ន្ធគណនាថវិកា និងជំនួយការ AI សរសេរកម្មវត្ថុផ្លូវការ។"
+    />
+    <meta property="og:title" content="ទម្រង់ចុះបេសកកម្ម" />
+    <meta
+      property="og:description"
+      content="កម្មវិធីបង្កើត គ្រប់គ្រង និងបោះពុម្ពលិខិតបញ្ជាបេសកកម្មផ្លូវការ ជាមួយប្រព័ន្ធគណនាថវិកា និងជំនួយការ AI សរសេរកម្មវត្ថុផ្លូវការ។"
+    />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
